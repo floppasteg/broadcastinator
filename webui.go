@@ -73,13 +73,19 @@ func loadAPI(logfile *os.File, dummyexit bool) {
 	})
 	route.POST(masterctlAPIRoot+"/e-stop", func(ctx *gin.Context) {
 		globalState.progLogger.Debug("console requested a *emergency stop*")
-		ctx.JSON(200, gin.H{
-			"status":    "success",
-			"data":      "",
-			"timestamp": time.Now().UnixMilli(),
-		})
 		if !dummyexit {
-			os.Exit(0)
+			ctx.JSON(200, gin.H{
+				"status":    "success",
+				"data":      "",
+				"timestamp": time.Now().UnixMilli(),
+			})
+			os.Exit(5)
+		} else {
+			ctx.JSON(200, gin.H{
+				"status":    "success",
+				"data":      "DUMMY EXIT",
+				"timestamp": time.Now().UnixMilli(),
+			})
 		}
 	})
 	route.GET("/conn", func(ctx *gin.Context) {
