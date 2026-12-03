@@ -14,7 +14,7 @@ service-spec="youtube"
 program="/media/greypoupon/program/program.conf"
 assets="/media/greypoupon/assets/assets.conf"
 
-logfile="/mnt/d/temp/log.txt"
+logfile="/var/log/bcnr-log"
 start="2029-06-24T12:30:00Z"
 ```
 
