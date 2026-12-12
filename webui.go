@@ -47,6 +47,8 @@ func loadAPI(logfile *os.File, dummyexit bool) {
 		AllowOrigins: []string{"http://localhost:8080", "http://127.0.0.1:8080"},
 	}))
 
+	// TODO: add some simple enough auth or token to prevent n'erduels from e-stopping using the bare API
+	// similar to how Syncthing does it
 	route.POST(masterctlAPIRoot+"/start", func(ctx *gin.Context) {
 		globalState.progLogger.Debug("console requested to start livestreaming")
 		ctx.JSON(200, gin.H{
@@ -74,11 +76,16 @@ func loadAPI(logfile *os.File, dummyexit bool) {
 	route.POST(masterctlAPIRoot+"/e-stop", func(ctx *gin.Context) {
 		globalState.progLogger.Debug("console requested a *emergency stop*")
 		if !dummyexit {
+			// maybe put os.Exit(5) up here?
 			ctx.JSON(200, gin.H{
 				"status":    "success",
 				"data":      "",
 				"timestamp": time.Now().UnixMilli(),
 			})
+			// NOTE: this is a hard exit on purpose since we both have a dedicated "hard" shutdown
+			// and it assumes the operator needs the program to drop everything (like a government
+			// invasion of the server farm running this program I guess) and does not care if it corrupts
+			// anything along the way (the HLS stream and logfile most likely)
 			os.Exit(5)
 		} else {
 			ctx.JSON(200, gin.H{
